@@ -330,7 +330,7 @@ pub fn decodeType(iter: *[]const u8) error{TooShort}!CborType {
     if (iter.len < 1)
         return error.TooShort;
     const type_: u8 = iter.*[0];
-    const bits: packed struct { minor: u5, major: u3 } = @bitCast(type_);
+    const bits: bitpack struct { minor: u5, major: u3 } = @bitCast(type_);
     iter.* = iter.*[1..];
     return .{ .type = type_, .minor = bits.minor, .major = bits.major };
 }
@@ -1661,7 +1661,7 @@ pub fn fromJson(json_buf: []const u8, cbor_buf: []u8) (JsonDecodeError || Io.Wri
     defer arena.deinit();
     var buffer: [1024]u8 = undefined;
     var bfa: std.heap.BufferFirstAllocator = .init(&buffer, arena.allocator());
-    
+
     const allocator = bfa.allocator();
     var writer: Io.Writer = .fixed(cbor_buf);
     var scanner = json.Scanner.initCompleteInput(allocator, json_buf);
